@@ -1,0 +1,6 @@
+# VSCode files
+.vscode/
+
+# Local files
+test-files/
+*.exe

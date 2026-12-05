@@ -179,12 +179,6 @@ int Program::get_label_idx(std::string &label) {
     return idx;
 }
 
-// Simula a operação de atribuição V <- V
-void Program::attr(Instruction &instruction) {
-    int idx = get_var_idx(instruction.variable);
-    _variables[idx] = _variables[idx];
-}
-
 // Simula a operação de incremento V <- V + 1
 void Program::add(Instruction &instruction) {
     int idx = get_var_idx(instruction.variable);
@@ -219,7 +213,6 @@ void Program::run(bool verbose) {
 
         switch (_instructions[i].type) {
             case 0:
-                attr(_instructions[i]);
                 break;
             case 1:
                 add(_instructions[i]);

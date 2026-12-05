@@ -27,7 +27,6 @@ private:
     void set_variables(std::vector<std::string> &values);
     void print_variables();
     void print_snapshot(int line);
-    void attr(Instruction &instruction);
     void add(Instruction &instruction);
     void sub(Instruction &instruction);
 

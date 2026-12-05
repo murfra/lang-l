@@ -5,35 +5,31 @@
 #include <ostream>
 #include <sstream>
 #include <stdexcept>
-#include <string>
 
 Program::Program( std::vector<std::string> &input_statements,
                 std::vector<std::string> &input_values) {
-    _instructions = format_instructions(input_statements);
-    set_variables(input_values);
+    instructions = formatInstructions(input_statements);
+    setVariablesValueFromInput(input_values);
 }
 
-// Separa a string de entrada em pedaços
-std::vector<std::string> Program::split_string(std::string &s) {
-    std::vector<std::string> splitted_string;
+std::vector<std::string> Program::splitString(std::string &s) {
+    std::vector<std::string> stringParts;
 
     std::string word;
     std::stringstream ss(s);
     while (ss >> word) {
-        splitted_string.push_back(word);
+        stringParts.push_back(word);
     }
 
-    return splitted_string;
+    return stringParts;
 }
 
-// Coloca 0 em uma variável que será utilizada
-void Program::initialize_var(std::string &variable) {
-    int idx = get_var_idx(variable);
-    _variables[idx] = 0;
+void Program::setVariableToZero(std::string &variable) {
+    int idx = getVariableIndex(variable);
+    variables[idx] = 0;
 }
 
-// Remove os [] da label no começo de uma instrução
-std::string Program::format_label(std::string &label) {
+std::string Program::removeLabelBrackets(std::string &label) {
     std::string formatted_label = "";
     for (size_t i = 0; i < label.size(); i++) {
         if (label[i] == '[' || label[i] == ']') continue;
@@ -43,33 +39,44 @@ std::string Program::format_label(std::string &label) {
     return formatted_label;
 }
 
-// Utiliza a string separada para criar uma Instruction (struct)
-Instruction Program::build_instruction(std::vector<std::string> &vec_instructions) {
+void Program::mapLabelToInstructionIndex(std::string &label, size_t instructionIndex) {
+    labelInstructionIndex.try_emplace(label, instructionIndex);
+}
+
+Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringParts, int index) {
     Instruction instruction;
-    for (size_t i = 0; i < vec_instructions.size(); i++) {
-        if (vec_instructions[i] == "!=") {
-            if (i == 3 && vec_instructions.size() < 7 || 
-                i == 2 && vec_instructions.size() < 6) {
+    for (size_t i = 0; i < stringParts.size(); i++) {
+        if (stringParts[i] == "!=") {
+            if (i == 3 && stringParts.size() < 7 || 
+                i == 2 && stringParts.size() < 6) {
                 throw std::runtime_error("invalid instruction.");
             }
-            instruction.label = (i == 3) ? format_label(vec_instructions[0]) :  "";
+            if (i == 3) {
+                std::string label = removeLabelBrackets(stringParts[0]);
+                mapLabelToInstructionIndex(label, index);
+            }
+            // instruction.label = (i == 3) ? format_label(stringParts[0]) :  "";
             instruction.type = 3;
 
-            instruction.variable = vec_instructions[i == 3 ? 2 : 1];
+            instruction.variable = stringParts[i == 3 ? 2 : 1];
 
-            instruction.target_label = vec_instructions[i == 3 ? 6 : 5];
+            instruction.target_label = stringParts[i == 3 ? 6 : 5];
             break;
-        } else if (!vec_instructions[i].compare("<-")) {
-            if (i == 2 && vec_instructions.size() < 6 || 
-                i == 1 && vec_instructions.size() < 5) {
+        } else if (!stringParts[i].compare("<-")) {
+            if (i == 2 && stringParts.size() < 6 || 
+                i == 1 && stringParts.size() < 5) {
                 throw std::runtime_error("invalid instruction");
             }
-            instruction.label = (i == 2) ? format_label(vec_instructions[0]) : "";
-            instruction.variable = vec_instructions[i-1];
+            if (i == 2) {
+                std::string label = removeLabelBrackets(stringParts[0]);
+                mapLabelToInstructionIndex(label, index);
+            }
+            // instruction.label = (i == 2) ? format_label(stringParts[0]) : "";
+            instruction.variable = stringParts[i-1];
 
-            if (vec_instructions[i+2] == "+") {
+            if (stringParts[i+2] == "+") {
                 instruction.type = 1;
-            } else if (vec_instructions[i+2] == "-") {
+            } else if (stringParts[i+2] == "-") {
                 instruction.type = 2;
             } else {
                 instruction.type = 0;
@@ -79,25 +86,27 @@ Instruction Program::build_instruction(std::vector<std::string> &vec_instruction
 
     }
 
-    initialize_var(instruction.variable);
+    setVariableToZero(instruction.variable);
 
     return instruction;
 }
 
 // Formata as intruções de String para Instruction (struct)
-std::vector<Instruction> Program::format_instructions(
+std::vector<Instruction> Program::formatInstructions(
     const std::vector<std::string> &instructions) {
     std::vector<Instruction> formattedInstructions;
 
+    int iidx = 0;
     for (size_t i = 0; i < instructions.size(); i++) {
         std::string instruction_str = instructions[i];
-        std::vector<std::string> splitted = split_string(instruction_str);
+        std::vector<std::string> splitted = splitString(instruction_str);
 
         if (splitted.empty() || splitted[0] == ";") continue;
 
         try {
-            Instruction instruction = build_instruction(splitted);
+            Instruction instruction = stringPartsToInstruction(splitted, iidx);
             formattedInstructions.push_back(instruction);
+            iidx++;
         } catch (const std::runtime_error& e) {
             std::cerr << "Line " << i + 1 << ": " << e.what();
             std::exit(1);
@@ -108,21 +117,21 @@ std::vector<Instruction> Program::format_instructions(
 }
 
 // Coloca o valor da entrada (stdin) na variável que será utilizada pelo programa
-void Program::set_variables(std::vector<std::string> &values) {
+void Program::setVariablesValueFromInput(std::vector<std::string> &values) {
     for (size_t i = 0; i < values.size(); ++i) {
         int num = std::stoi(values[i]);
         if (num < 0) {
             throw std::invalid_argument("Valor de entrada menor que 0: " + values[i]);
         }
-        if (i*2+1 >= _variables.size()) return;
-        _variables[i*2+1] = num;
+        if (i*2+1 >= variables.size()) return;
+        variables[i*2+1] = num;
     }
 }
 
-void Program::print_variables() {
+void Program::printVariables() {
     std::cout << "{ ";
-    for (size_t i = 0; i < _variables.size(); ++i) {
-        if (_variables[i] == -1) continue;
+    for (size_t i = 0; i < variables.size(); ++i) {
+        if (variables[i] == -1) continue;
         if (i == 0) {
             std::cout << "Y = ";
         } else if (i % 2) {
@@ -130,23 +139,23 @@ void Program::print_variables() {
         } else {
             std::cout << "Z" << i * 0.5 << " = ";
         }
-        if (i < _variables.size()-1) {
-            std::cout << _variables[i] << ", ";
+        if (i < variables.size()-1) {
+            std::cout << variables[i] << ", ";
         } else {
-            std::cout << _variables[i];
+            std::cout << variables[i];
         }
     }
     std::cout << " }";
 }
 
-void Program::print_snapshot(int line) {
+void Program::printSnapshot(int line) {
     std::cout << "(" << line << ", ";
-    print_variables();
+    printVariables();
     std::cout << ")" << std::endl;
 }
 
-// Descobre o índice de uma variável, de acordo com livro Y = 1, X1 = 2...
-int Program::get_var_idx(std::string &variable) {
+// De acordo com livro Y = 1, X1 = 2, Z1 = 3,...
+int Program::getVariableIndex(std::string &variable) {
     char letter = variable[0];
     int num = variable.size() > 1 ? std::stoi(variable.substr(1)) : 0;
 
@@ -158,22 +167,19 @@ int Program::get_var_idx(std::string &variable) {
         num = 0;
     }
 
-    if (num >= _variables.size()) {
-        _variables.resize(num+1, -1);
+    if (num >= variables.size()) {
+        variables.resize(num+1, -1);
     }
 
     return num;
 }
 
-// Descobre o índice da instrução que possui a label passada como parâmetro
-int Program::get_label_idx(std::string &label) {
-    int idx = _instructions.size()+1;
+int Program::getInstructionIndexFromLabel(std::string &label) {
+    int idx = instructions.size()+1;
 
-    for (size_t i = 0; i < _instructions.size(); i++) {
-        if (_instructions[i].label == label) {
-            idx = i;
-            return idx;
-        }
+    auto it = labelInstructionIndex.find(label);
+    if (it != labelInstructionIndex.end()) {
+        idx = it->second;
     }
 
     return idx;
@@ -181,14 +187,14 @@ int Program::get_label_idx(std::string &label) {
 
 // Simula a operação de incremento V <- V + 1
 void Program::add(Instruction &instruction) {
-    int idx = get_var_idx(instruction.variable);
-    _variables[idx]++;
+    int idx = getVariableIndex(instruction.variable);
+    variables[idx]++;
 }
 
 // Simula a operação de decremento V <- V - 1
 void Program::sub(Instruction &instruction) {
-    int idx = get_var_idx(instruction.variable);
-    int *var = &_variables[idx];
+    int idx = getVariableIndex(instruction.variable);
+    int *var = &variables[idx];
     if (*var > 0) {
         (*var)--;
     } 
@@ -196,36 +202,36 @@ void Program::sub(Instruction &instruction) {
 
 // Simula a operação IF ... GOTO ... 
 int Program::jump(int curr_line, Instruction &instruction) {
-    int idx = get_var_idx(instruction.variable);
-    int *var = &_variables[idx];
+    int idx = getVariableIndex(instruction.variable);
+    int *var = &variables[idx];
 
     if (*var != 0) {
-        return get_label_idx(instruction.target_label);
+        return getInstructionIndexFromLabel(instruction.target_label);
     }
 
     return ++curr_line;
 }
 
-// Executa o programa de acordo com o tipo (com base no livro) da instrução
 void Program::run(bool verbose) {
-    for (size_t i = 0; i < _instructions.size();) {
-        if (verbose) print_snapshot(i + 1);
+    for (size_t i = 0; i < instructions.size();) {
+        if (verbose) printSnapshot(i + 1);
 
-        switch (_instructions[i].type) {
+        switch (instructions[i].type) {
             case 0:
                 break;
             case 1:
-                add(_instructions[i]);
+                add(instructions[i]);
                 break;
             case 2:
-                sub(_instructions[i]);
+                sub(instructions[i]);
                 break;
             default:
-                i = jump(i, _instructions[i]);
+                i = jump(i, instructions[i]);
                 continue;
         }
         i++;
     }
-    if (verbose) print_snapshot(_instructions.size() + 1);
-    else std::cout << "Out: Y = " << _variables[0] << std::endl;
+
+    if (verbose) printSnapshot(instructions.size() + 1);
+    std::cout << "Out: Y = " << variables[0] << std::endl;
 }

@@ -30,20 +30,21 @@ void Program::setVariableToZero(std::string &variable) {
 }
 
 std::string Program::removeLabelBrackets(std::string &label) {
-    std::string formatted_label = "";
-    for (size_t i = 0; i < label.size(); i++) {
-        if (label[i] == '[' || label[i] == ']') continue;
-        formatted_label.push_back(label[i]);
+    std::string formattedLabel = "";
+
+    for (char &c : label) {
+        if (c == '[' || c == ']') continue;
+        formattedLabel.push_back(c);
     }
 
-    return formatted_label;
+    return formattedLabel;
 }
 
 void Program::mapLabelToInstructionIndex(std::string &label, size_t instructionIndex) {
     labelInstructionIndex.try_emplace(label, instructionIndex);
 }
 
-Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringParts, int index) {
+Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringParts, int instructionLineIndex) {
     Instruction instruction;
     for (size_t i = 0; i < stringParts.size(); i++) {
         if (stringParts[i] == "!=") {
@@ -53,13 +54,10 @@ Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringPa
             }
             if (i == 3) {
                 std::string label = removeLabelBrackets(stringParts[0]);
-                mapLabelToInstructionIndex(label, index);
+                mapLabelToInstructionIndex(label, instructionLineIndex);
             }
-            // instruction.label = (i == 3) ? format_label(stringParts[0]) :  "";
             instruction.type = 3;
-
             instruction.variable = stringParts[i == 3 ? 2 : 1];
-
             instruction.target_label = stringParts[i == 3 ? 6 : 5];
             break;
         } else if (!stringParts[i].compare("<-")) {
@@ -69,9 +67,8 @@ Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringPa
             }
             if (i == 2) {
                 std::string label = removeLabelBrackets(stringParts[0]);
-                mapLabelToInstructionIndex(label, index);
+                mapLabelToInstructionIndex(label, instructionLineIndex);
             }
-            // instruction.label = (i == 2) ? format_label(stringParts[0]) : "";
             instruction.variable = stringParts[i-1];
 
             if (stringParts[i+2] == "+") {
@@ -96,17 +93,17 @@ std::vector<Instruction> Program::formatInstructions(
     const std::vector<std::string> &instructions) {
     std::vector<Instruction> formattedInstructions;
 
-    int iidx = 0;
+    int instructionLineIndex = 0;
     for (size_t i = 0; i < instructions.size(); i++) {
-        std::string instruction_str = instructions[i];
-        std::vector<std::string> splitted = splitString(instruction_str);
+        std::string instructionStr = instructions[i];
+        std::vector<std::string> splitted = splitString(instructionStr);
 
         if (splitted.empty() || splitted[0] == ";") continue;
 
         try {
-            Instruction instruction = stringPartsToInstruction(splitted, iidx);
+            Instruction instruction = stringPartsToInstruction(splitted, instructionLineIndex);
             formattedInstructions.push_back(instruction);
-            iidx++;
+            instructionLineIndex++;
         } catch (const std::runtime_error& e) {
             std::cerr << "Line " << i + 1 << ": " << e.what();
             std::exit(1);
@@ -116,7 +113,6 @@ std::vector<Instruction> Program::formatInstructions(
     return formattedInstructions;
 }
 
-// Coloca o valor da entrada (stdin) na variável que será utilizada pelo programa
 void Program::setVariablesValueFromInput(std::vector<std::string> &values) {
     for (size_t i = 0; i < values.size(); ++i) {
         int num = std::stoi(values[i]);
@@ -131,7 +127,9 @@ void Program::setVariablesValueFromInput(std::vector<std::string> &values) {
 void Program::printVariables() {
     std::cout << "{ ";
     for (size_t i = 0; i < variables.size(); ++i) {
-        if (variables[i] == -1) continue;
+        int *variableValue = &variables[i];
+
+        if (*variableValue == -1) continue;
         if (i == 0) {
             std::cout << "Y = ";
         } else if (i % 2) {
@@ -140,9 +138,9 @@ void Program::printVariables() {
             std::cout << "Z" << i * 0.5 << " = ";
         }
         if (i < variables.size()-1) {
-            std::cout << variables[i] << ", ";
+            std::cout << *variableValue << ", ";
         } else {
-            std::cout << variables[i];
+            std::cout << *variableValue;
         }
     }
     std::cout << " }";
@@ -201,35 +199,36 @@ void Program::sub(Instruction &instruction) {
 }
 
 // Simula a operação IF ... GOTO ... 
-int Program::jump(int curr_line, Instruction &instruction) {
+int Program::jump(Instruction &instruction) {
     int idx = getVariableIndex(instruction.variable);
     int *var = &variables[idx];
 
     if (*var != 0) {
-        return getInstructionIndexFromLabel(instruction.target_label);
+        return getInstructionIndexFromLabel(instruction.target_label) - 1;
     }
 
-    return ++curr_line;
+    return -1;
 }
 
 void Program::run(bool verbose) {
-    for (size_t i = 0; i < instructions.size();) {
+    for (size_t i = 0; i < instructions.size(); i++) {
         if (verbose) printSnapshot(i + 1);
 
-        switch (instructions[i].type) {
+        Instruction *instruction = &instructions[i];
+        switch (instruction->type) {
             case 0:
                 break;
             case 1:
-                add(instructions[i]);
+                add(*instruction);
                 break;
             case 2:
-                sub(instructions[i]);
+                sub(*instruction);
                 break;
             default:
-                i = jump(i, instructions[i]);
-                continue;
+                int instruction_index = jump(*instruction);
+                if (instruction_index != -1) i = instruction_index;
+                break;
         }
-        i++;
     }
 
     if (verbose) printSnapshot(instructions.size() + 1);

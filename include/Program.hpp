@@ -20,7 +20,7 @@ private:
     std::vector<std::string> splitString(std::string &s);
     std::vector<Instruction> formatInstructions(const std::vector<std::string>
                                                 &instructions);
-    Instruction stringPartsToInstruction(std::vector<std::string> &stringParts, int index);
+    Instruction stringPartsToInstruction(std::vector<std::string> &stringParts, int instructionLineIndex);
     std::string removeLabelBrackets(std::string &label);
 
     void mapLabelToInstructionIndex(std::string &label, size_t instructionIndex);
@@ -33,7 +33,7 @@ private:
 
     int getVariableIndex(std::string &variable);
     int getInstructionIndexFromLabel(std::string &label);
-    int jump(int curr_line, Instruction &instruction);
+    int jump(Instruction &instruction);
 
 public:
     Program(std::vector<std::string> &input_statements,

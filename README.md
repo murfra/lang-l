@@ -2,7 +2,7 @@
 Este projeto visa implementar a linguagem ℒ (L) apresentada no livro Computability, complexity, and languages de Martin Davis.
 
 # Como executar
-**Atenção**: Antes de compilar o programa, é necessário definir em `src/main.cpp`, na constante `FILE_PATH` que por padrão é vazia, o caminho do arquivo do programa escrito em ℒ.
+**Atenção**: Antes de compilar o programa, é necessário definir em `src/main.cpp`, na constante `FILE_PATH` (que por padrão é vazia), o caminho do arquivo do programa escrito em ℒ.
 
 Caso não defina o local do arquivo, ao executar com:
 ```sh

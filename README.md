@@ -1,7 +1,7 @@
 # Linguagem ℒ
 Este projeto visa implementar a linguagem ℒ (L) apresentada no livro Computability, complexity, and languages de Martin Davis.
 
-# Como executar
+# Como Executar
 **Atenção**: Antes de compilar o programa, é necessário definir em `src/main.cpp`, na constante `FILE_PATH` (que por padrão é vazia), o caminho do arquivo do programa escrito em ℒ.
 
 Caso não defina o local do arquivo, ao executar com:
@@ -25,9 +25,9 @@ Na pasta raiz do projeto execute:
 ```sh
 $ make
 ```
-Isso gerará um binário executável. Basta executá-lo seguindo as instruções em [Como executar](#como-executar).
+Isso gerará um binário executável. Basta executá-lo seguindo as instruções em [Como Executar](#como-executar).
 
-# Arquivos aceitos
+# Arquivos Aceitos
 Arquivos de texto com qualquer extensão são aceitos contanto que estejam de acordo com as seguintes regras:
 1. Toda variável local ou de entrada deve ter pelo menos um número de identificação. Ou seja, não são aceitos variáveis como `X` e `Z`, apenas `X1`, `X2`, `Z1`, `Z2`, etc.
 2. Os rótulos (*labels*) são definidos como `[L]` no início da linha rotulada (aqui `L` é uma `string`). 
@@ -39,7 +39,7 @@ Arquivos de texto com qualquer extensão são aceitos contanto que estejam de ac
     * `IF Vi != 0 GOTO L`
 5. Não há macros.
 
-# Testes com e sem std::map
+# Testando a Implementação
 Arquivos de teste podem ser encontrados no diretório [Test Files](./Test%20Files/).
 
 ## `std::vector` vs. `std::unordered_map`

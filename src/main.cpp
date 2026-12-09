@@ -16,8 +16,11 @@ void store_statements(vector<string> &statements) {
             statements.push_back(line);
         }
     } else {
-        ifstream file;
-        file.open(FILE_PATH);
+        ifstream file(FILE_PATH, ios::in);
+        if (!file.is_open()) {
+            cerr << "Unable to open file";
+            return;
+        }
         while(getline(file, line)) {
             statements.push_back(line);
         }

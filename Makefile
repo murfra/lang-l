@@ -1,6 +1,6 @@
 CC = g++
-CFLAGS = -Wall -Wextra -g
-TARGET = LangL
+CFLAGS = -Wall -Wextra
+TARGET = interpreter
 SRCS = src/main.cpp src/Program.cpp
 OBJS = $(SRCS:.c=.o)
 

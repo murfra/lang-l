@@ -49,8 +49,8 @@ Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringPa
     Instruction instruction;
     for (size_t i = 0; i < stringParts.size(); i++) {
         if (stringParts[i] == "!=") {
-            if (i == 3 && stringParts.size() < 7 || 
-                i == 2 && stringParts.size() < 6) {
+            if ((i == 3 && stringParts.size() < 7) || 
+                (i == 2 && stringParts.size() < 6)) {
                 throw std::runtime_error("invalid instruction.");
             }
             if (i == 3) {
@@ -155,6 +155,9 @@ void Program::printSnapshot(int line) {
 int Program::getVariableIndex(std::string &variable) {
     char letter = variable[0];
     int num = variable.size() > 1 ? std::stoi(variable.substr(1)) : 0;
+    if (num < 0) {
+        throw std::runtime_error("invalid variable number.");
+    }
 
     if (letter == 'X' || letter == 'x') {
         num = num*2 - 1;
@@ -164,7 +167,7 @@ int Program::getVariableIndex(std::string &variable) {
         num = 0;
     }
 
-    if (num >= variables.size()) {
+    if (num >= (int) variables.size()) {
         variables.resize(num+1, -1);
     }
 

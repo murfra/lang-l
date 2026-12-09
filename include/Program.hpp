@@ -28,8 +28,8 @@ private:
     void setVariablesValueFromInput(std::vector<std::string> &values);
     void printVariables();
     void printSnapshot(int line);
-    void add(Instruction &instruction);
-    void sub(Instruction &instruction);
+    void inc(Instruction &instruction);
+    void dec(Instruction &instruction);
 
     int getVariableIndex(std::string &variable);
     int getInstructionIndexFromLabel(std::string &label);

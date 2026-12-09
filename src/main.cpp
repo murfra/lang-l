@@ -1,3 +1,4 @@
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -5,6 +6,23 @@
 #include "../include/Program.hpp"
 
 using namespace std;
+
+const string FILE_PATH = "";
+
+void store_statements(vector<string> &statements) {
+    string line;
+    if (FILE_PATH.empty()) {
+        while(getline(cin, line)) {
+            statements.push_back(line);
+        }
+    } else {
+        ifstream file;
+        file.open(FILE_PATH);
+        while(getline(file, line)) {
+            statements.push_back(line);
+        }
+    }
+}
 
 int main(int argc, char const *argv[]) {
     bool verbose = false;
@@ -19,10 +37,7 @@ int main(int argc, char const *argv[]) {
         }
     }
 
-    string line;
-    while(getline(cin, line, '\n')) {
-        input_statements.push_back(line);
-    }
+    store_statements(input_statements);
 
     Program p = Program(input_statements, input_values);
     p.run(verbose);

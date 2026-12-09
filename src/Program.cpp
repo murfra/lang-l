@@ -10,6 +10,7 @@ Program::Program( std::vector<std::string> &input_statements,
                 std::vector<std::string> &input_values) {
     instructions = formatInstructions(input_statements);
     setVariablesValueFromInput(input_values);
+    variables[0] = 0;
 }
 
 std::vector<std::string> Program::splitString(std::string &s) {
@@ -61,10 +62,6 @@ Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringPa
             instruction.target_label = stringParts[i == 3 ? 6 : 5];
             break;
         } else if (!stringParts[i].compare("<-")) {
-            if (i == 2 && stringParts.size() < 6 || 
-                i == 1 && stringParts.size() < 5) {
-                throw std::runtime_error("invalid instruction");
-            }
             if (i == 2) {
                 std::string label = removeLabelBrackets(stringParts[0]);
                 mapLabelToInstructionIndex(label, instructionLineIndex);
@@ -117,10 +114,12 @@ void Program::setVariablesValueFromInput(std::vector<std::string> &values) {
     for (size_t i = 0; i < values.size(); ++i) {
         int num = std::stoi(values[i]);
         if (num < 0) {
-            throw std::invalid_argument("Valor de entrada menor que 0: " + values[i]);
+            throw std::invalid_argument("Invalid input " + values[i]);
         }
         if (i*2+1 >= variables.size()) return;
-        variables[i*2+1] = num;
+        int *variableVal = &variables[i*2+1];
+        if (*variableVal == 0) variables[i*2+1] = num;
+        else variables[i*2+1] = -1;
     }
 }
 
@@ -161,7 +160,7 @@ int Program::getVariableIndex(std::string &variable) {
         num = num*2 - 1;
     } else if (letter == 'Z' || letter == 'z') {
         num *= 2;
-    } else if (letter == 'Y') {
+    } else if (letter == 'Y' || letter == 'y') {
         num = 0;
     }
 
@@ -184,13 +183,13 @@ int Program::getInstructionIndexFromLabel(std::string &label) {
 }
 
 // Simula a operação de incremento V <- V + 1
-void Program::add(Instruction &instruction) {
+void Program::inc(Instruction &instruction) {
     int idx = getVariableIndex(instruction.variable);
     variables[idx]++;
 }
 
 // Simula a operação de decremento V <- V - 1
-void Program::sub(Instruction &instruction) {
+void Program::dec(Instruction &instruction) {
     int idx = getVariableIndex(instruction.variable);
     int *var = &variables[idx];
     if (*var > 0) {
@@ -204,14 +203,14 @@ int Program::jump(Instruction &instruction) {
     int *var = &variables[idx];
 
     if (*var != 0) {
-        return getInstructionIndexFromLabel(instruction.target_label) - 1;
+        return getInstructionIndexFromLabel(instruction.target_label);
     }
 
     return -1;
 }
 
 void Program::run(bool verbose) {
-    for (size_t i = 0; i < instructions.size(); i++) {
+    for (size_t i = 0; i < instructions.size();) {
         if (verbose) printSnapshot(i + 1);
 
         Instruction *instruction = &instructions[i];
@@ -219,16 +218,20 @@ void Program::run(bool verbose) {
             case 0:
                 break;
             case 1:
-                add(*instruction);
+                inc(*instruction);
                 break;
             case 2:
-                sub(*instruction);
+                dec(*instruction);
                 break;
             default:
-                int instruction_index = jump(*instruction);
-                if (instruction_index != -1) i = instruction_index;
+                int instructionIndex = jump(*instruction);
+                if (instructionIndex != -1) {
+                    i = instructionIndex;
+                    continue;
+                }
                 break;
         }
+        i++;
     }
 
     if (verbose) printSnapshot(instructions.size() + 1);

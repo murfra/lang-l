@@ -6,7 +6,7 @@
 #include <sstream>
 #include <stdexcept>
 
-Program::Program( std::vector<std::string> &input_statements,
+Program::Program(std::vector<std::string> &input_statements,
                 std::vector<std::string> &input_values) {
     instructions = formatInstructions(input_statements);
     setVariablesValueFromInput(input_values);
@@ -61,7 +61,7 @@ Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringPa
             instruction.variable = stringParts[i == 3 ? 2 : 1];
             instruction.target_label = stringParts[i == 3 ? 6 : 5];
             break;
-        } else if (!stringParts[i].compare("<-")) {
+        } else if (stringParts[i] == "<-") {
             if (i == 2) {
                 std::string label = removeLabelBrackets(stringParts[0]);
                 mapLabelToInstructionIndex(label, instructionLineIndex);
@@ -77,7 +77,6 @@ Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringPa
             }
             break;
         }
-
     }
 
     setVariableToZero(instruction.variable);
@@ -119,7 +118,6 @@ void Program::setVariablesValueFromInput(std::vector<std::string> &values) {
         if (i*2+1 >= variables.size()) return;
         int *variableVal = &variables[i*2+1];
         if (*variableVal == 0) variables[i*2+1] = num;
-        else variables[i*2+1] = -1;
     }
 }
 

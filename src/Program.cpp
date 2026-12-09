@@ -155,16 +155,15 @@ void Program::printSnapshot(int line) {
 int Program::getVariableIndex(std::string &variable) {
     char letter = variable[0];
     int num = variable.size() > 1 ? std::stoi(variable.substr(1)) : 0;
-    if (num < 0) {
-        throw std::runtime_error("invalid variable number.");
-    }
 
-    if (letter == 'X' || letter == 'x') {
+    if ((num > 0) && (letter == 'X' || letter == 'x')) {
         num = num*2 - 1;
-    } else if (letter == 'Z' || letter == 'z') {
+    } else if ((num > 0) && (letter == 'Z' || letter == 'z')) {
         num *= 2;
     } else if (letter == 'Y' || letter == 'y') {
         num = 0;
+    } else {
+        throw std::runtime_error("invalid variable.");
     }
 
     if (num >= (int) variables.size()) {

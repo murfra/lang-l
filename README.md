@@ -32,7 +32,7 @@ Arquivos de texto com qualquer extensão são aceitos contanto que estejam de ac
 1. Toda variável local ou de entrada deve ter pelo menos um número de identificação. Ou seja, não são aceitos variáveis como `X` e `Z`, apenas `X1`, `X2`, `Z1`, `Z2`, etc.
 2. Os rótulos (*labels*) são definidos como `[L]` no início da linha rotulada (aqui `L` é uma `string`). 
 3. Comentários são feitos por linha e começam com `;`. Tudo após isso é ignorado. 
-4. A instrução está em um desses 4 formatos (considere `i` um número não negativo):
+4. A instrução está em um desses 4 formatos (considere `i` um número positivo):
     * `Vi <- Vi`
     * `Vi <- Vi + 1`
     * `Vi <- Vi - 1`

@@ -1,6 +1,12 @@
 # Linguagem ℒ
 Este projeto visa implementar a linguagem ℒ (L) apresentada no livro Computability, complexity, and languages de Martin Davis.
 
+- **Implementado por:** Murilo Fragoso (Matrícula: 570701)
+- **Link do Repositório (GitHub):** [Repositório Lang-L](https://github.com/murfra/lang-l)
+- **Link do Vídeo Explicativo:**
+    - [Vídeo - 10 minutos](https://drive.google.com/file/d/1m7Y9aSlyOqPG8aD7oJ0yESlgS4LNii-t/view?usp=drive_link)
+    - [Vídeo Original - +10 minutos](https://drive.google.com/file/d/1x77zM7upEedoCQxz9NTlUaRfuN4YoKo5/view?usp=drive_link)
+
 # Como Executar
 **Atenção**: Antes de compilar o programa, é necessário definir em `src/main.cpp`, na constante `FILE_PATH` (que por padrão é vazia), o caminho do arquivo do programa escrito em ℒ.
 

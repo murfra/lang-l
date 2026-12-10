@@ -1,3 +1,8 @@
+/*
+* Project Name: Lang-L
+* Author: Murilo Fragoso (murfra)
+* Matrícula: 570701
+**/
 #include <fstream>
 #include <iostream>
 #include <string>

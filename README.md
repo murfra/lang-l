@@ -18,7 +18,7 @@ Onde `filename` é o arquivo onde está escrito as instruções da linguagem ℒ
 
 ## Opções
 - `-v` : mostra as snapshots da execução do programa escrito em ℒ (opcional).
-- `Xi` : valor de entrada para a variável `Xi`. O valor de cada uma é dado de acordo com a ordem dos parâmetros (opcional).
+- `Xi` : valor de entrada não negativo para a variável `Xi` (valores em ponto flutuante são convertidos para inteiro). O valor de cada uma é dado de acordo com a ordem dos parâmetros (opcional).
 
 # Compilando
 Na pasta raiz do projeto execute:

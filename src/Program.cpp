@@ -58,8 +58,8 @@ Instruction Program::stringPartsToInstruction(std::vector<std::string> &stringPa
                 mapLabelToInstructionIndex(label, instructionLineIndex);
             }
             instruction.type = 3;
-            instruction.variable = stringParts[i == 3 ? 2 : 1];
-            instruction.target_label = stringParts[i == 3 ? 6 : 5];
+            instruction.variable = stringParts[i-1];
+            instruction.target_label = stringParts[i+3];
             break;
         } else if (stringParts[i] == "<-") {
             if (i == 2) {
@@ -117,7 +117,7 @@ void Program::setVariablesValueFromInput(std::vector<std::string> &values) {
         }
         if (i*2+1 >= variables.size()) return;
         int *variableVal = &variables[i*2+1];
-        if (*variableVal == 0) variables[i*2+1] = num;
+        if (*variableVal == 0) *variableVal = num;
     }
 }
 
